@@ -16,6 +16,7 @@ brew "buf"
 brew "buildpacks/tap/pack"
 brew "cmake"
 brew "cloudflared" # carries authenticated Rex WebSockets from the minis to Cloudflare Tunnel
+brew "crane"       # pushes OCI image tarballs to a registry without a Docker engine
 brew "docker-buildx" # `docker build` needs it for $BUILDPLATFORM; wire it in via cliPluginsExtraDirs
 brew "duti"
 brew "ekristen/tap/aws-nuke"

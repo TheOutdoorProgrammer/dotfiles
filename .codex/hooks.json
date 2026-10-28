@@ -14,7 +14,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/Caskroom/ollie-hooks/1.1.2/ollie-hooks hook codex",
+            "command": "/opt/homebrew/bin/ollie-hooks hook codex",
             "statusMessage": "Running ollie-hooks",
             "timeout": 86400,
             "type": "command"
@@ -58,7 +58,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/Caskroom/ollie-hooks/1.1.2/ollie-hooks hook codex",
+            "command": "/opt/homebrew/bin/ollie-hooks hook codex",
             "statusMessage": "Running ollie-hooks",
             "timeout": 86400,
             "type": "command"
@@ -165,7 +165,7 @@
       {
         "hooks": [
           {
-            "command": "/opt/homebrew/Caskroom/ollie-hooks/1.1.2/ollie-hooks hook codex",
+            "command": "/opt/homebrew/bin/ollie-hooks hook codex",
             "statusMessage": "Running ollie-hooks",
             "timeout": 86400,
             "type": "command"

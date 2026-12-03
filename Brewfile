@@ -8,6 +8,7 @@ tap "romkatv/powerlevel10k"
 tap "spacelift-io/spacelift"
 tap "nerdswhofish/tap"
 
+brew "age"
 brew "ansible"
 brew "aubio"       # beat detection for song-of-the-week hook snapping
 brew "bat"
@@ -17,6 +18,7 @@ brew "buildpacks/tap/pack"
 brew "cmake"
 brew "cloudflared" # carries authenticated Rex WebSockets from the minis to Cloudflare Tunnel
 brew "crane"       # pushes OCI image tarballs to a registry without a Docker engine
+brew "docker"
 brew "docker-buildx" # `docker build` needs it for $BUILDPLATFORM; wire it in via cliPluginsExtraDirs
 brew "duti"
 brew "ekristen/tap/aws-nuke"
@@ -52,6 +54,7 @@ brew "mas"
 # NOT here — scripts/boot-update.sh `go install`s it (home repo ADR 0001).
 brew "mise"
 brew "neovim"
+brew "kubernetes-cli"
 brew "languagetool"
 brew "opa"
 brew "pinentry-mac"
@@ -65,6 +68,7 @@ brew "selene"
 brew "shellcheck"
 brew "sops"
 brew "swiftlint"
+brew "talosctl"
 brew "telnet"
 brew "terraform-docs"
 brew "tofu-ls"     # OpenTofu language server shared by agents and editors
@@ -118,6 +122,8 @@ cask "mutedeck"
 cask "obs"
 cask "obsidian"
 cask "ollie-hooks"
+cask "paseo"
+cask "nerdswhofish/tap/trailwire"
 cask "session-manager-plugin"
 cask "sequel-ace"
 cask "spacelift-io/spacelift/spacectl" # a cask since 1.25, not a formula; there is no core spacectl

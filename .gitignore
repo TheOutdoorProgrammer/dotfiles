@@ -27,3 +27,24 @@
 !.claude/skills/**
 
 **/.claude/settings.local.json
+
+# Machine-local files managed by the age recovery archive.
+/.claude.json
+/.codex/auth.json
+/.codex/config.toml*
+/.codex/helpers/
+/.codex/memories/
+/.codex/rules/
+/.config/gh/hosts.yml
+/.config/git/ignore
+/.config/mcporter/
+/.config/ollie-hooks/trust.toml
+/.config/paseo-review/
+/.docker/buildx/
+/.docker/config.json
+/.kube/config*
+/.kube/talos-home
+/.mcporter/
+/.paseo/
+/.talos/
+/Library/Application Support/trailwire/

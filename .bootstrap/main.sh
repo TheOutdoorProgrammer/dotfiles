@@ -163,4 +163,7 @@ fi
 step "yadm secrets gate (same betterleaks pre-commit as every other repo; these dotfiles are public)"
 yadm gitconfig core.hooksPath "$HOME/.config/git/hooks"
 
+step "yadm recovery command"
+yadm gitconfig alias.recovery "!bash \"\$HOME/.config/yadm/recovery.sh\""
+
 printf '\nbootstrap done\n'

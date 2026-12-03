@@ -30,5 +30,7 @@ Library/Application Support/trailwire
 Library/LaunchAgents/com.nicolargo.glances.plist
 Library/LaunchAgents/zone.stout.codex-remote-control.plist
 Library/LaunchAgents/zone.stout.grinch-receiver.plist
+Library/Preferences/Blackmagic Design/DaVinci Resolve
+Library/Preferences/com.googlecode.iterm2.plist
 tdarr
 {{- end }}

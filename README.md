@@ -83,6 +83,7 @@ chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration
 
 Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
 Use `chezmoi add --encrypt PATH` to add an individual secret-bearing file. Follow the existing private naming and add its home-relative target to the mini-1 exclusions in `.chezmoiignore`. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
+The mini-1 profile includes Fjord's language-server settings and seeds iTerm2 preferences and selected DaVinci Resolve application preferences. It leaves existing iTerm2 and Resolve preferences in place.
 The managed files cover configuration. Applications, native binaries, local databases and pending events, media, agent session history, and unpublished worktrees require separate recovery where needed. A reset removes any of those that exist only on that Mac. Managed configuration alone does not restore device approvals, the login Keychain, or OAuth sessions.
 
 System LaunchDaemon definitions are encrypted separately and are outside chezmoi's home-directory apply. On a rebuild, decrypt and review each required plist in a private temporary directory, lint it, then install it explicitly:

@@ -109,8 +109,8 @@ for dir in "$HOME_REPO"/*/; do
   fi
 done
 
-step "Claude Code MCP servers from ~/.claude/mcp-servers.json"
-MCP_CONFIG="$HOME/.claude/mcp-servers.json"
+step "Claude Code MCP servers"
+MCP_CONFIG="$HOME/.claude/mcp-servers.example.json"
 # An unauthenticated `claude mcp …` blocks forever instead of failing, and
 # sign-in is interactive, so a fresh Mac defers this until `claude` has run.
 if [ ! -f "$HOME/.claude/.credentials.json" ]; then
@@ -118,7 +118,15 @@ if [ ! -f "$HOME/.claude/.credentials.json" ]; then
 elif [ -f "$MCP_CONFIG" ] && command -v claude >/dev/null 2>&1; then
   for server in $(jq -r 'keys[]' "$MCP_CONFIG"); do
     claude mcp get "$server" >/dev/null 2>&1 && continue
-    claude mcp add-json "$server" "$(jq -c ".\"$server\"" "$MCP_CONFIG")" -s user && echo "mcp: $server"
+    config="$(jq -c --arg server "$server" --arg home "$HOME" '
+      .[$server] | walk(
+        if type == "string" and startswith("${HOME}/")
+        then $home + ltrimstr("${HOME}")
+        else .
+        end
+      )
+    ' "$MCP_CONFIG")"
+    claude mcp add-json "$server" "$config" -s user && echo "mcp: $server"
   done
 fi
 
@@ -162,6 +170,9 @@ fi
 
 step "yadm secrets gate (same betterleaks pre-commit as every other repo; these dotfiles are public)"
 yadm gitconfig core.hooksPath "$HOME/.config/git/hooks"
+
+step "personal Git secrets gate"
+bash "$HERE/personal-git-hooks.sh"
 
 step "yadm recovery command"
 yadm gitconfig alias.recovery "!bash \"\$HOME/.config/yadm/recovery.sh\""

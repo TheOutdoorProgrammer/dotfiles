@@ -1,0 +1,42 @@
+{
+  "context7": {
+    "type": "http",
+    "url": "https://mcp.context7.com/mcp"
+  },
+  "github": {
+    "type": "stdio",
+    "command": "${HOME}/.claude/mcp-path-wrapper.sh",
+    "args": ["npx", "mcp-remote", "https://api.githubcopilot.com/mcp/", "--header", "Authorization: Bearer ${GITHUB_TOKEN}"]
+  },
+  "grep": {
+    "type": "http",
+    "url": "https://mcp.grep.app"
+  },
+  "websearch": {
+    "type": "http",
+    "url": "https://mcp.exa.ai/mcp"
+  },
+  "obsidian": {
+    "type": "stdio",
+    "command": "${HOME}/.claude/mcp-path-wrapper.sh",
+    "args": ["bun", "${HOME}/projects/src/github.com/fazer-ai/mcp-obsidian/dist/index.js"]
+  },
+  "google-calendar": {
+    "type": "stdio",
+    "command": "${HOME}/.claude/mcp-path-wrapper.sh",
+    "args": ["npx", "@cocal/google-calendar-mcp"],
+    "env": {
+      "GOOGLE_OAUTH_CREDENTIALS": "${HOME}/Documents/google-mcp-creds.json"
+    }
+  },
+  "granola": {
+    "type": "stdio",
+    "command": "${HOME}/.claude/mcp-path-wrapper.sh",
+    "args": ["npx", "mcp-remote", "https://mcp.granola.ai/mcp"]
+  },
+  "notion": {
+    "type": "stdio",
+    "command": "${HOME}/.claude/mcp-path-wrapper.sh",
+    "args": ["npx", "mcp-remote", "https://mcp.notion.com/mcp"]
+  }
+}

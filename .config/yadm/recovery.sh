@@ -39,6 +39,7 @@ case "${1:-}" in
       .codex/rules
       .codex/app-server-daemon/settings.json
       .claude.json
+      .claude/mcp-servers.json
       .claude/settings.json
       .claude/settings.local.json
       .config/mcporter/config.json
@@ -47,6 +48,8 @@ case "${1:-}" in
       .config/ollie-hooks/trust.toml
       .config/paseo-review/otel-headers.json
       .config/git/ignore
+      .ssh/authorized_keys
+      .ssh/known_hosts
       "Library/Application Support/trailwire/config.json"
     )
     for path in "${required[@]}"; do

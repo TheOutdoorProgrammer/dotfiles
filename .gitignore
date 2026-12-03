@@ -17,7 +17,7 @@
 !.claude/track-mcp-usage.sh
 !.claude/RTK.md
 !.claude/CLAUDE.md
-!.claude/mcp-servers.json
+!.claude/mcp-servers.example.json
 !.claude/mcp-path-wrapper.sh
 # The template is tracked; its rendered output (.claude/machine.md) stays ignored.
 !.claude/machine.md##template.default
@@ -37,6 +37,7 @@
 /.codex/rules/
 /.config/gh/hosts.yml
 /.config/git/ignore
+/.config/git/personal-hooks.local
 /.config/mcporter/
 /.config/ollie-hooks/trust.toml
 /.config/paseo-review/
@@ -46,5 +47,7 @@
 /.kube/talos-home
 /.mcporter/
 /.paseo/
+/.ssh/authorized_keys
+/.ssh/known_hosts
 /.talos/
 /Library/Application Support/trailwire/

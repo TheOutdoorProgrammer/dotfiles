@@ -16,6 +16,8 @@
     editor = vim
 	excludesFile = ~/.gitignore
 	hooksPath = /Users/joeystout/.local/share/spacelift/repository-checks/hooks
+[includeIf "gitdir/i:~/projects/src/github.com/TheOutdoorProgrammer/"]
+	path = ~/.config/git/personal-hooks.local
 [merge]
 	tool = intellij
 [mergetool "intellij"]

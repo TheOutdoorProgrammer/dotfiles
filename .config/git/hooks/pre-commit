@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# Global git secrets gate. ~/.gitconfig sets core.hooksPath to this directory,
-# so it runs before EVERY commit in EVERY repo on the machine (except repos that
-# set their own core.hooksPath, e.g. husky; see chained/ for those). The yadm
-# repo points its own core.hooksPath here too (bootstrap), so these public
-# dotfiles get the same gate.
+# Secrets gate for yadm and personal checkouts when repository-checks is absent.
+# A repo-local core.hooksPath takes precedence. See chained/ to retain both.
 #
 # Scans staged changes with betterleaks; a detected leak fails the commit.
 # Bypass a CONFIRMED false positive with `git commit --no-verify`, or allowlist

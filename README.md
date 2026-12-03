@@ -28,13 +28,17 @@ If the off-host copy includes `dotfiles.bundle.age`, it contains the local Git h
 ```sh
 recovery_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-recovery.XXXXXX")"
 age -d -i /path/to/age-identity -o "$recovery_dir/dotfiles.bundle" /path/to/dotfiles.bundle.age
-git clone --mirror "$recovery_dir/dotfiles.bundle" "$recovery_dir/verify.git"
+command git clone --mirror "$recovery_dir/dotfiles.bundle" "$recovery_dir/verify.git"
 git -C "$recovery_dir/verify.git" fsck --full
 yadm clone --no-bootstrap --no-recurse-submodules "$recovery_dir/dotfiles.bundle"
 yadm remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git
 ```
 
 Move any conflicting dotfiles aside before cloning. Restore the encrypted configuration before bootstrapping and starting Paseo, then sign in again to any clients that need an OAuth session. Keep the original bundle until the rebuild is verified.
+
+Bootstrap wires Betterleaks into yadm. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
+
+The recovery archive preserves the private MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
 
 ## Go module cache
 

@@ -22,6 +22,7 @@ brew "aubio"       # beat detection for song-of-the-week hook snapping
 brew "bat"
 brew "betterleaks"
 brew "buf"
+brew "chezmoi"
 brew "buildpacks/tap/pack"
 brew "cmake"
 brew "cloudflared" unless agent_host
@@ -99,7 +100,6 @@ brew "tree"
 brew "uv"          # runs the nano-banana-pro image script's inline deps
 brew "typescript-language-server"
 brew "wget"
-brew "yadm"
 brew "yamllint"
 brew "yarn"
 brew "ykman"

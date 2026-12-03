@@ -1,0 +1,5 @@
+{{- if eq .chezmoi.os "darwin" -}}
+#!/bin/bash
+export HOME={{ .chezmoi.destDir | quote }}
+exec /bin/bash "$HOME/.bootstrap/main.sh" {{ .chezmoi.sourceDir | quote }}
+{{- end }}

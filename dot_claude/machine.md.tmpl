@@ -1,0 +1,14 @@
+# This Machine
+
+Chezmoi generates these facts from the current host when applying `dot_claude/machine.md.tmpl`.
+The home repo README explains what each machine implies.
+
+| Fact | Value |
+| --- | --- |
+| Hostname | `{{ .chezmoi.hostname }}` |
+| Architecture | `{{ .chezmoi.arch }}` |
+| OS | `{{ if eq .chezmoi.os "darwin" }}Darwin{{ else }}{{ .chezmoi.os }}{{ end }}` |
+| User | `{{ .chezmoi.username }}` |
+
+See the home repo README § Which machine am I on for what this host means for
+session mode, review flow, and which services are local versus remote from here.

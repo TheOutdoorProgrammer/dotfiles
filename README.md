@@ -2,45 +2,86 @@
 
 ## Installation
 
-1. Install Homebrew, then run `brew install yadm`.
-2. On a fresh Mac, clone the public repository over HTTPS before configuring SSH. Move any conflicting dotfiles aside first.
+1. On a fresh Mac, check `xcode-select -p`. If Command Line Tools are missing, run `xcode-select --install` and finish the installer first. Install Homebrew, then run `brew install git chezmoi` and `brew install --cask 1password-cli`. The pinned tmux checkouts require Git 2.49 or newer.
+2. For a mini-1 rebuild, set the short hostname to `mini-1` before initializing chezmoi. Restore the CLI vault service account in a private `~/OP.sh` before running bootstrap.
+3. Use the normal dotfiles checkout as the chezmoi source. On a fresh Mac, initialize from HTTPS before configuring SSH.
 
    ```sh
-   yadm clone --no-bootstrap --no-recurse-submodules https://github.com/TheOutdoorProgrammer/dotfiles.git
-   yadm remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git
+   dotfiles_source="$HOME/projects/src/github.com/TheOutdoorProgrammer/dotfiles"
+   chezmoi init --source "$dotfiles_source" \
+     --promptBool 'Restore the private mini-1 configuration=false' \
+     https://github.com/TheOutdoorProgrammer/dotfiles.git
    ```
 
-3. Restore the CLI vault service account in a private `~/OP.sh`. When rebuilding mini-1, restore its hostname and encrypted configuration before running bootstrap. The Brewfile selects the headless Docker tools using the short hostname `mini-1`.
-4. Run `yadm bootstrap`. It installs the vault-backed SSH identity on headless Macs. If using a configured YubiKey agent, have its SSH public files available first.
+4. On mini-1, enable its private profile as described below. On other Macs, use the shared configuration.
+5. Run `chezmoi apply`. The macOS bootstrap runs after the first successful apply and installs the vault-backed SSH identity on headless Macs. Have the SSH public files available first if you use a configured YubiKey agent. The Brewfile uses the short hostname to choose the headless Docker tools on mini-1.
+
+Use `chezmoi apply --exclude=scripts` if you want to install files before running setup. To rerun setup after signing in to Claude Code or resolving an incomplete dependency install, run `bash ~/.bootstrap/main.sh`.
+Once GitHub SSH is working, use `chezmoi git -- remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git` for SSH pushes.
+Sign in to the Mac App Store before installing its Brewfile entries. GUI packages that require local confirmation may need a console session.
+
+## Working with dotfiles
+
+`chezmoi source-path` shows the source checkout. Its `dot_` names become hidden files in your home directory, and `.tmpl` files are rendered on apply. Executable, private, and encrypted attributes describe the installed file.
+
+Use `chezmoi add ~/.zshrc` to adopt edits from home, or `chezmoi edit --apply ~/.zshrc` to edit in the source and apply the result. Commit the intended source changes through the normal Git checkout. Use `chezmoi apply` to apply the checked-out revision.
+The agent skill and LazyVim lockfiles seed fresh installations. Chezmoi keeps existing copies so local tool updates survive later applies.
+The login updater fast-forwards a clean source and applies changes with setup scripts disabled. It leaves local modifications for you to review.
+
+## tmux plugins
+
+Chezmoi creates normal Git checkouts at the revisions in `.chezmoiexternal.toml`. TPM remains active in `.tmux.conf`. The initial checkouts are detached at the pinned commits, so set an upstream before using TPM's update binding. This example attaches one plugin to its upstream default branch while keeping the pinned commit checked out:
+
+```sh
+plugin_dir="$HOME/.tmux/plugins/tmux-sensible"
+git -C "$plugin_dir" config --replace-all remote.origin.fetch '+refs/heads/*:refs/remotes/origin/*'
+git -C "$plugin_dir" fetch origin
+git -C "$plugin_dir" remote set-head origin --auto
+upstream="$(git -C "$plugin_dir" symbolic-ref --short refs/remotes/origin/HEAD)"
+git -C "$plugin_dir" switch -c "${upstream#origin/}"
+git -C "$plugin_dir" branch --set-upstream-to="$upstream"
+```
+
+If a previous installation left empty plugin placeholder directories, remove just those empty directories with `rmdir` before applying. Keep populated checkouts and local edits.
 
 For browser-based plan or code review, install the [Plannotator CLI](https://plannotator.ai/inbox/). Use the installer’s `--minimal` option when restoring existing agent configuration. It installs `~/.local/bin/plannotator` and leaves existing settings and hooks alone. Check `~/.local/bin/plannotator --version` before opening a review.
 
 On mini-1, restore the [standalone Codex CLI](https://learn.chatgpt.com/docs/codex/cli) before enabling Paseo or restoring the remote-control LaunchAgent. Those services use `~/.local/bin/codex`. Check `~/.local/bin/codex --version`.
 
-## mini-1 recovery archive
+## Private configuration
 
-yadm's built-in encryption uses GPG or OpenSSL. `yadm recovery` manages a separate age archive at `~/.local/share/yadm/mini-1.age`.
-The archive holds machine-local configuration and credentials required to restore mini-1. Keep the age identity in 1Password.
+The public source repository contains individual age-encrypted configuration files for mini-1. Other Macs apply the shared state.
+On mini-1, authenticate to 1Password with authorized access to the CLI vault and recover the existing age identity if needed.
 
-Use the local yadm checkout or clone from the canonical GitHub origin using the installation steps above. The origin supplies the published archive and commits. Local-only commits remain in the original checkout. Bootstrap registers `yadm recovery pack` to refresh the ciphertext on mini-1.
-
-After cloning, install `age` and the `1password-cli` cask. Sign in to 1Password with authorized access to the CLI vault, then restore into a private empty directory:
-
-```zsh
-set +x
-umask 077
-restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")" &&
-  op read 'op://CLI/sops-age-identity/data' > "$restore_dir/age-identity" &&
-  mkdir "$restore_dir/files" &&
-  bash "$HOME/.config/yadm/recovery.sh" restore \
-    "$restore_dir/age-identity" "$restore_dir/files"
+```sh
+mkdir -p "$HOME/.config/sops/age"
+chmod 700 "$HOME/.config/sops/age"
+if [ ! -s "$HOME/.config/sops/age/keys.txt" ]; then
+  (umask 077; op read 'op://CLI/sops-age-identity/data' > "$HOME/.config/sops/age/keys.txt")
+fi
+chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration=true'
 ```
 
-Review the staged files and merge them into their original paths before bootstrapping and starting Paseo. Sign in again to clients that need an OAuth session. Remove the staging directory and temporary identity after verification.
+Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
+Use `chezmoi add --encrypt PATH` to add an individual secret-bearing file. Follow the existing private naming and add its home-relative target to the mini-1 exclusions in `.chezmoiignore`. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
 
-Bootstrap wires Betterleaks into yadm. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
+System LaunchDaemon definitions are encrypted separately and are outside chezmoi's home-directory apply. On a rebuild, decrypt and review each required plist in a private temporary directory, lint it, then install it explicitly:
 
-The recovery archive preserves the private MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
+```sh
+private_stage="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-plists.XXXXXX")"
+dotfiles_source="$(chezmoi source-path)"
+name=com.stout.tdarr-node.plist
+chezmoi decrypt --output "$private_stage/$name" \
+  "$dotfiles_source/.chezmoitemplates/mini-1-system/encrypted_$name.age" &&
+  plutil -lint "$private_stage/$name" &&
+  sudo install -o root -g wheel -m 0644 "$private_stage/$name" "/Library/LaunchDaemons/$name"
+```
+
+The second definition in that directory is the existing NFS mount job. Install a system job only when you intend to enable that service. Review required binaries and paths before loading any restored launch job, then remove the temporary files.
+
+Bootstrap wires Betterleaks into the source checkout. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
+
+The private configuration preserves the MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
 
 ## Go module cache
 
@@ -59,7 +100,7 @@ To apply just this step after updating the dotfiles:
 bash -c 'source "$HOME/.bootstrap/lib.sh"; ensure_go_module_cache "$HOME/Library/Caches/go-mod.noindex"'
 ```
 
-Run the isolated migration checks with `bash .bootstrap/test-go-module-cache.sh`.
+Run the isolated migration checks with `bash ~/.bootstrap/test-go-module-cache.sh`.
 They use a temporary `GOENV` and leave the host's Go configuration unchanged.
 
 ## Updating GPG Keys after expiration

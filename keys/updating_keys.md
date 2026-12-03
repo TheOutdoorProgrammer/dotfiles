@@ -110,4 +110,4 @@ Key is valid for? (0)
   - `gpg --keyserver hkp://keyserver.ubuntu.com:80 --send-keys 0xFAFA8E62C123F240`
 
 
-tada, keys are all updated! Make sure you add it to yadm and push to dotfiles!
+tada, keys are all updated! Use `chezmoi add` for the public key, then review the dotfiles changes before pushing.

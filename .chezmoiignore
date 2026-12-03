@@ -1,0 +1,34 @@
+README.md
+dusk.md
+
+{{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1")) }}
+.claude.json
+.claude/mcp-servers.json
+.claude/settings.json
+.claude/settings.local.json
+.codex/app-server-daemon
+.codex/config.toml
+.codex/helpers
+.codex/memories
+.codex/rules
+.config/git/ignore
+.config/grinch-receiver
+.config/mcporter
+.config/ollie-hooks/trust.toml
+.config/paseo-review
+.docker
+.kube/config
+.kube/talos-home
+.mcporter
+.paseo
+.ssh/authorized_keys
+.ssh/known_hosts
+.talos
+Documents/Codex
+Library/Application Support/Fjord
+Library/Application Support/trailwire
+Library/LaunchAgents/com.nicolargo.glances.plist
+Library/LaunchAgents/zone.stout.codex-remote-control.plist
+Library/LaunchAgents/zone.stout.grinch-receiver.plist
+tdarr
+{{- end }}

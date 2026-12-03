@@ -1,0 +1,13 @@
+sourceDir = {{ .chezmoi.sourceDir | quote }}
+encryption = "age"
+
+[age]
+identity = {{ joinPath .chezmoi.homeDir ".config/sops/age/keys.txt" | quote }}
+recipient = "age19azeh54237seqqppv3ss4l97svg2rplkfu68v69ww5edt9ktx5ksv0dght"
+
+[data]
+{{ if and (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1") -}}
+mini1Private = {{ promptBoolOnce . "mini1Private" "Restore the private mini-1 configuration" false }}
+{{ else -}}
+mini1Private = false
+{{ end -}}

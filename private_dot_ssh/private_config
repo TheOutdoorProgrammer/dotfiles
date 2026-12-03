@@ -1,0 +1,28 @@
+# Added by "rex terminfo setup". Remove it with "rex terminfo remove".
+Include "/Users/joeystout/.config/rex/ssh_config"
+# One file for every host. The YubiKey is detected by its PIV agent socket: with
+# it, the card's precheck and identity; without it, the shared agent key that
+# the dotfiles bootstrap materialises from the vault (home repo ADR 0005).
+Include ~/.orbstack/ssh/config
+
+Match exec "test -S ~/.ssh/agent.sock && /Users/joeystout/projects/src/github.com/TheOutdoorProgrammer/home/scripts/piv-ssh-precheck.sh"
+
+# IdentityAgent is pinned because only zsh exports SSH_AUTH_SOCK; anything
+# launched by a GUI app or launchd inherits Apple's agent, which has no PIV
+# key, and fails with publickey denied.
+Match exec "test -S ~/.ssh/agent.sock"
+    IdentitiesOnly yes
+    IdentityAgent ~/.ssh/agent.sock
+    IdentityFile ~/.ssh/id_rsa_yubikey.pub
+
+Match exec "test ! -S ~/.ssh/agent.sock"
+    IdentitiesOnly yes
+    IdentityFile ~/.ssh/id_agent
+
+Host mini-1
+    HostName mini-1.local
+    User joeystout
+
+Host mini-2
+    HostName mini-2.local
+    User joeystout

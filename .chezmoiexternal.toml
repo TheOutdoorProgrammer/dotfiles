@@ -1,0 +1,23 @@
+[".tmux/plugins/tmux"]
+type = "git-repo"
+url = "https://github.com:443/dracula/tmux.git"
+clone.args = ["--revision", "78869c38cc998f710c12e04d2e3b92c517a4cd65"]
+pull.args = ["--ff-only", "origin", "78869c38cc998f710c12e04d2e3b92c517a4cd65"]
+
+[".tmux/plugins/tmux-jump"]
+type = "git-repo"
+url = "https://github.com:443/schasse/tmux-jump.git"
+clone.args = ["--revision", "7b7930cddbe1a8371ca0b03f4fee390193b03dba"]
+pull.args = ["--ff-only", "origin", "7b7930cddbe1a8371ca0b03f4fee390193b03dba"]
+
+[".tmux/plugins/tmux-sensible"]
+type = "git-repo"
+url = "https://github.com:443/tmux-plugins/tmux-sensible.git"
+clone.args = ["--revision", "5d089e418efb1a00f47654014ed085deb3d0c878"]
+pull.args = ["--ff-only", "origin", "5d089e418efb1a00f47654014ed085deb3d0c878"]
+
+[".tmux/plugins/tpm"]
+type = "git-repo"
+url = "https://github.com:443/tmux-plugins/tpm.git"
+clone.args = ["--revision", "99469c4a9b1ccf77fade25842dc7bafbc8ce9946"]
+pull.args = ["--ff-only", "origin", "99469c4a9b1ccf77fade25842dc7bafbc8ce9946"]

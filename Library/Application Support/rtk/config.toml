@@ -32,7 +32,7 @@ max_file_size = 1048576
 enabled = false
 
 [hooks]
-exclude_commands = ["git", "yadm", "diff"]
+exclude_commands = ["git", "chezmoi", "diff"]
 transparent_prefixes = []
 
 [limits]

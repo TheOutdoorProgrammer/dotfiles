@@ -52,13 +52,31 @@ ensure_go_module_cache() {
   go env -w GOMODCACHE="$target"
 }
 
-# vault_get reads one CLI-vault secret: through joey once it is built, through
-# raw op before that (bootstrap runs first). Needs ~/OP.sh sourced.
+load_vault_service_account() {
+  local account_file="$HOME/OP.sh"
+  if [ ! -s "$account_file" ] || [ ! -f "$account_file" ] ||
+    [ -L "$account_file" ] || [ ! -O "$account_file" ] ||
+    ! chmod 600 "$account_file"; then
+    echo "Set the CLI vault service-account token in a regular, user-owned ~/OP.sh (mode 600)" >&2
+    return 1
+  fi
+  # shellcheck source=/dev/null
+  if ! . "$account_file" || [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]; then
+    echo "CLI vault service-account token is missing from ~/OP.sh" >&2
+    return 1
+  fi
+}
+
+# vault_get uses raw op until the first bootstrap has installed joey.
 vault_get() {
   if command -v joey >/dev/null 2>&1; then
     joey vault get "$1"
   else
-    op item get "$1" --vault CLI --fields data --reveal --format json | jq -r .value
+    (
+      set -o pipefail
+      op item get "$1" --vault CLI --fields data --reveal --format json |
+        jq -er '.value | select(type == "string" and length > 0)'
+    )
   fi
 }
 
@@ -66,26 +84,49 @@ vault_get() {
 # the YubiKey's PIV key when its agent socket exists, otherwise the shared
 # agent key, fetched from the vault the first time (home repo ADR 0005).
 ensure_agent_identity() {
-  local ssh_dir="$HOME/.ssh" target tmp
-  mkdir -p "$ssh_dir" && chmod 700 "$ssh_dir"
+  local ssh_dir="$HOME/.ssh" target tmp public stored
+  mkdir -p "$ssh_dir" && chmod 700 "$ssh_dir" || return 1
   if [ -S "$ssh_dir/agent.sock" ]; then
     target="id_piv_auth.pub"
   else
     target="id_agent"
     if [ ! -s "$ssh_dir/id_agent" ]; then
-      [ -f "$HOME/OP.sh" ] && . "$HOME/OP.sh"
+      if [ -z "${OP_SERVICE_ACCOUNT_TOKEN:-}" ]; then
+        load_vault_service_account || return 1
+      fi
       tmp=$(mktemp "$ssh_dir/.id_agent.XXXXXX") || return 1
-      if vault_get "Agent SSH key" >"$tmp" && [ -s "$tmp" ]; then
-        chmod 600 "$tmp" && mv -f "$tmp" "$ssh_dir/id_agent"
-        vault_get "Agent SSH key (public)" >"$ssh_dir/id_agent.pub"
-        chmod 644 "$ssh_dir/id_agent.pub"
-        echo "installed ~/.ssh/id_agent from the vault"
-      else
+      if ! vault_get "Agent SSH key" >"$tmp" ||
+        ! public=$(ssh-keygen -y -P '' -f "$tmp") ||
+        ! mv -f "$tmp" "$ssh_dir/id_agent"; then
         rm -f "$tmp"
         echo "could not fetch the agent SSH key from the vault" >&2
         return 1
       fi
+      echo "installed ~/.ssh/id_agent from the vault"
     fi
+    public="${public:-$(ssh-keygen -y -P '' -f "$ssh_dir/id_agent")}" || return 1
+    if [ -s "$ssh_dir/id_agent.pub" ]; then
+      stored="$(awk 'NR == 1 {print $1, $2}' "$ssh_dir/id_agent.pub")"
+      if [ "$stored" != "$(awk '{print $1, $2}' <<<"$public")" ]; then
+        echo "existing ~/.ssh/id_agent.pub does not match the agent identity" >&2
+        return 1
+      fi
+    else
+      tmp=$(mktemp "$ssh_dir/.id_agent.pub.XXXXXX") || return 1
+      if ! printf '%s\n' "$public" >"$tmp" || ! chmod 644 "$tmp" ||
+        ! mv -f "$tmp" "$ssh_dir/id_agent.pub"; then
+        rm -f "$tmp"
+        return 1
+      fi
+    fi
+  fi
+  if [ ! -s "$ssh_dir/$target" ]; then
+    echo "SSH signing identity is missing at $ssh_dir/$target" >&2
+    return 1
+  fi
+  if [ -e "$ssh_dir/id_signing" ] && [ ! -L "$ssh_dir/id_signing" ]; then
+    echo "refusing to overwrite the existing ~/.ssh/id_signing file" >&2
+    return 1
   fi
   if [ "$(readlink "$ssh_dir/id_signing" 2>/dev/null)" != "$target" ]; then
     ln -sfn "$target" "$ssh_dir/id_signing" && echo "$ssh_dir/id_signing -> $target"

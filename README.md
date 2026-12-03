@@ -2,12 +2,20 @@
 
 ## Installation
 
-1. Install Homebrew - brew.sh
-2. Install Yadm `brew install yadm`
-3. Clone the dotfiles with `yadm clone git@github.com:TheOutdoorProgrammer/dotfiles.git`
-4. Install GPG keys off your yubikey `gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 0xFAFA8E62C123F240`
-5. Add your public key off your yubikey for SSH (make sure yubikey is plugged in) `ssh-add -L > ~/.ssh/id_rsa_yubikey.pub`
-6. If not asked, run bootstrap `yadm bootstrap`
+1. Install Homebrew, then run `brew install yadm`.
+2. On a fresh Mac, clone the public repository over HTTPS before configuring SSH. Move any conflicting dotfiles aside first.
+
+   ```sh
+   yadm clone --no-bootstrap --no-recurse-submodules https://github.com/TheOutdoorProgrammer/dotfiles.git
+   yadm remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git
+   ```
+
+3. Restore the CLI vault service account in a private `~/OP.sh`. When rebuilding mini-1, restore its hostname and encrypted configuration before running bootstrap. The Brewfile selects the headless Docker tools using the short hostname `mini-1`.
+4. Run `yadm bootstrap`. It installs the vault-backed SSH identity on headless Macs. If using a configured YubiKey agent, have its SSH public files available first.
+
+For browser-based plan or code review, install the [Plannotator CLI](https://plannotator.ai/inbox/). Use the installer’s `--minimal` option when restoring existing agent configuration. It installs `~/.local/bin/plannotator` and leaves existing settings and hooks alone. Check `~/.local/bin/plannotator --version` before opening a review.
+
+On mini-1, restore the [standalone Codex CLI](https://learn.chatgpt.com/docs/codex/cli) before enabling Paseo or restoring the remote-control LaunchAgent. Those services use `~/.local/bin/codex`. Check `~/.local/bin/codex --version`.
 
 ## mini-1 recovery archive
 
@@ -23,7 +31,7 @@ bash "$HOME/.config/yadm/recovery.sh" restore /path/to/age-identity "$restore_di
 
 Bootstrap registers the `yadm recovery` alias. Set `YADM_RECOVERY_ARCHIVE` to restore from a verified off-host copy. Review the restored files and merge them into their original paths before starting the services. Remove the temporary directory and any temporary identity when finished.
 
-Restore Git-tracked dotfiles with local yadm and its canonical origin. For a clean rebuild, move conflicting dotfiles aside and clone with `yadm clone --no-bootstrap --no-recurse-submodules git@github.com:TheOutdoorProgrammer/dotfiles.git`. This fetches the commits published to the origin. Local-only commits remain in the original yadm checkout.
+Restore Git-tracked dotfiles with local yadm and its canonical origin using the installation steps above. The origin supplies published commits. Local-only commits remain in the original yadm checkout.
 
 The NAS copy of `mini-1.age` can be extracted before cloning and while changes to the recovery script are unpublished. Install `age` and `op`. Authenticate to 1Password with authorized access to the CLI vault, then set `backup_dir` to the mounted recovery directory.
 

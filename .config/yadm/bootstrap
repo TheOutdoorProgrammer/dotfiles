@@ -1,3 +1,3 @@
 #!/bin/bash
 
-$HOME/.bootstrap/main.sh
+exec "$HOME/.bootstrap/main.sh"

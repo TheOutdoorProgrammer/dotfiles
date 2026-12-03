@@ -4,7 +4,7 @@
 
 1. Install Homebrew - brew.sh
 2. Install Yadm `brew install yadm`
-3. Using yadm, clone this repo `yadm clone https://github.com/Apollorion/dotfiles.git`
+3. Clone the dotfiles with `yadm clone git@github.com:TheOutdoorProgrammer/dotfiles.git`
 4. Install GPG keys off your yubikey `gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys 0xFAFA8E62C123F240`
 5. Add your public key off your yubikey for SSH (make sure yubikey is plugged in) `ssh-add -L > ~/.ssh/id_rsa_yubikey.pub`
 6. If not asked, run bootstrap `yadm bootstrap`
@@ -23,18 +23,20 @@ bash "$HOME/.config/yadm/recovery.sh" restore /path/to/age-identity "$restore_di
 
 Bootstrap registers the `yadm recovery` alias. Set `YADM_RECOVERY_ARCHIVE` to restore from a verified off-host copy. Review the restored files and merge them into their original paths before starting the services. Remove the temporary directory and any temporary identity when finished.
 
-If the off-host copy includes `dotfiles.bundle.age`, it contains the local Git history and refs. With the same identity available, decrypt and verify the bundle in a private temporary directory:
+Restore Git-tracked dotfiles with local yadm and its canonical origin. For a clean rebuild, move conflicting dotfiles aside and clone with `yadm clone --no-bootstrap --no-recurse-submodules git@github.com:TheOutdoorProgrammer/dotfiles.git`. This fetches the commits published to the origin. Local-only commits remain in the original yadm checkout.
 
-```sh
-recovery_dir="$(mktemp -d "${TMPDIR:-/tmp}/dotfiles-recovery.XXXXXX")"
-age -d -i /path/to/age-identity -o "$recovery_dir/dotfiles.bundle" /path/to/dotfiles.bundle.age
-command git clone --mirror "$recovery_dir/dotfiles.bundle" "$recovery_dir/verify.git"
-git -C "$recovery_dir/verify.git" fsck --full
-yadm clone --no-bootstrap --no-recurse-submodules "$recovery_dir/dotfiles.bundle"
-yadm remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git
+The NAS copy of `mini-1.age` can be extracted before cloning and while changes to the recovery script are unpublished. Install `age` and `op`. Authenticate to 1Password with authorized access to the CLI vault, then set `backup_dir` to the mounted recovery directory.
+
+```zsh
+set +x
+set -o pipefail
+umask 077
+restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")"
+age -d -i <(op read 'op://CLI/sops-age-identity/data') "$backup_dir/mini-1.age" |
+  tar -xpkf - -C "$restore_dir"
 ```
 
-Move any conflicting dotfiles aside before cloning. Restore the encrypted configuration before bootstrapping and starting Paseo, then sign in again to any clients that need an OAuth session. Keep the original bundle until the rebuild is verified.
+Restore the encrypted configuration before bootstrapping and starting Paseo, then sign in again to any clients that need an OAuth session.
 
 Bootstrap wires Betterleaks into yadm. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
 

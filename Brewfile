@@ -125,6 +125,8 @@ cask "nerdswhofish/tap/trailwire"
 cask "spacelift-io/spacelift/spacectl" # a cask since 1.25, not a formula; there is no core spacectl
 cask "1password-cli"
 
+mas "Apple Remote Desktop", id: 409907375
+
 unless agent_host
   cask "arc"
   cask "alfred"

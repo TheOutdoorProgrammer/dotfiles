@@ -1,5 +1,26 @@
 # Joeys Dotfiles
 
+## Macs still using the old updater
+
+Before the next login or any dotfiles pull on a Mac that still uses yadm, update the private home repository from its clean `main` checkout. The old login updater can otherwise pull the converted source layout into the home directory.
+
+```sh
+home_checkout=/path/to/your/private/home/checkout
+test "$(command git -C "$home_checkout" branch --show-current)" = main &&
+  test -z "$(command git -C "$home_checkout" status --porcelain)" &&
+  command git -C "$home_checkout" pull --ff-only &&
+  grep -qF 'chezmoi --no-tty source-path' "$home_checkout/scripts/boot-update.sh"
+```
+
+If any check fails, review the private checkout before allowing the next login updater run. Do not use `yadm pull` to migrate. Initialize the normal chezmoi source using the installation steps below.
+
+## Before erasing a Mac
+
+- Arrange local console access and confirm you can complete Setup Assistant with an administrator account. Use the original account name when restored files contain absolute home paths. Enable the required Screen Sharing, Remote Management, or Remote Login settings after setup. User LaunchAgents require a login to the matching macOS account.
+- Confirm access to the Apple Account, Mac App Store entitlements such as Apple Remote Desktop, the CLI vault, and any separately escrowed supervision identity required by your workflow. Plan to authenticate again to Codex, Claude Code, MCP providers, and remote clients as needed.
+- For remote Codex or Paseo, install the [standalone CLI](https://learn.chatgpt.com/docs/codex/cli) after setup and verify `~/.local/bin/codex --version`. Sign in, reinstall any required local Paseo plugins, and restore the user LaunchAgent where needed. Test the remote connection from another device before depending on it.
+- For Tdarr, install the macOS node release compatible with the server, confirm the node and HandBrakeCLI executables, and recover any required local plugins. Verify the configured read and write paths and required storage before loading the manually restored system job. Use the same binary paths as the restored job, including any compatibility links it requires.
+
 ## Installation
 
 1. On a fresh Mac, check `xcode-select -p`. If Command Line Tools are missing, run `xcode-select --install` and finish the installer first. Install Homebrew, then run `brew install git chezmoi` and `brew install --cask 1password-cli`. The pinned tmux checkouts require Git 2.49 or newer.
@@ -46,8 +67,6 @@ If a previous installation left empty plugin placeholder directories, remove jus
 
 For browser-based plan or code review, install the [Plannotator CLI](https://plannotator.ai/inbox/). Use the installer’s `--minimal` option when restoring existing agent configuration. It installs `~/.local/bin/plannotator` and leaves existing settings and hooks alone. Check `~/.local/bin/plannotator --version` before opening a review.
 
-On mini-1, restore the [standalone Codex CLI](https://learn.chatgpt.com/docs/codex/cli) before enabling Paseo or restoring the remote-control LaunchAgent. Those services use `~/.local/bin/codex`. Check `~/.local/bin/codex --version`.
-
 ## Private configuration
 
 The public source repository contains individual age-encrypted configuration files for mini-1. Other Macs apply the shared state.
@@ -64,6 +83,7 @@ chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration
 
 Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
 Use `chezmoi add --encrypt PATH` to add an individual secret-bearing file. Follow the existing private naming and add its home-relative target to the mini-1 exclusions in `.chezmoiignore`. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
+The managed files cover configuration. Applications, native binaries, local databases and pending events, media, agent session history, and unpublished worktrees require separate recovery where needed. A reset removes any of those that exist only on that Mac. Managed configuration alone does not restore device approvals, the login Keychain, or OAuth sessions.
 
 System LaunchDaemon definitions are encrypted separately and are outside chezmoi's home-directory apply. On a rebuild, decrypt and review each required plist in a private temporary directory, lint it, then install it explicitly:
 

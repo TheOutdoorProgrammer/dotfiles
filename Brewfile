@@ -1,7 +1,7 @@
 require "socket"
 
-# mini-1 uses a remote BuildKit builder with no local Docker engine.
-mini_1 = Socket.gethostname.split(".", 2).first == "mini-1"
+# mini-1 hosts remote agent sessions and uses a remote BuildKit builder.
+agent_host = Socket.gethostname.split(".", 2).first == "mini-1"
 
 tap "alexnabokikh/tfsort"
 tap "cesarferreira/tap"
@@ -24,9 +24,9 @@ brew "betterleaks"
 brew "buf"
 brew "buildpacks/tap/pack"
 brew "cmake"
-brew "cloudflared"
+brew "cloudflared" unless agent_host
 brew "crane"       # pushes OCI image tarballs to a registry without a Docker engine
-if mini_1
+if agent_host
   brew "docker"
   brew "docker-credential-helper" # Provides docker-credential-osxkeychain.
 end
@@ -54,7 +54,7 @@ brew "hopenpgp-tools"
 brew "hub"
 brew "imagemagick" # composites the song-of-the-week credits tile
 brew "jq"
-brew "kind"
+brew "kind" unless agent_host
 brew "kubectx"
 brew "kubecm"
 brew "kustomize"
@@ -71,7 +71,7 @@ brew "languagetool"
 brew "opa"
 brew "pinentry-mac"
 brew "plannotator/tap/plannotator-tui"
-brew "podman"
+brew "podman" unless agent_host
 brew "protobuf"
 brew "pyright"
 brew "cesarferreira/tap/rip"
@@ -80,12 +80,19 @@ brew "ruff"
 brew "selene"
 brew "shellcheck"
 brew "sops"
-brew "hudochenkov/sshpass/sshpass" # Used for the home NAS SSH access workflow.
+brew "hudochenkov/sshpass/sshpass"
 brew "swiftlint"
 brew "talosctl"
 brew "telnet"
 brew "terraform-docs"
-brew "tofu-ls"     # OpenTofu language server shared by agents and editors
+# Keep the clean release available without shadowing mini-1's development build.
+brew_bin = File.join(ENV.fetch("HOMEBREW_PREFIX", "/opt/homebrew"), "bin")
+if agent_host && File.executable?(File.expand_path("~/bin/tofu-ls")) &&
+   !File.executable?(File.join(brew_bin, "tofu-ls"))
+  brew "tofu-ls", link: false
+else
+  brew "tofu-ls"
+end
 brew "tfsort"
 brew "tmux"
 brew "tree"
@@ -106,53 +113,57 @@ brew "oh-my-posh"
 brew "fluxcd/tap/flux"
 brew "norwoodj/tap/helm-docs"
 
-cask "arc"
-cask "alfred"
-cask "bruno"
 cask "claude-code@latest" # Claude Code CLI, `claude`
-cask "cloudflare-warp"
-cask "codex"      # CLI package. The remote agent uses Codex's standalone installer.
+cask "codex" # The mini-1 remote agent uses Codex's separate standalone installer.
 cask "cursor-cli" # Cursor's terminal agent, `cursor-agent`, shares the Cursor subscription
-cask "discord"
-cask "docker-desktop" unless mini_1
-cask "drawio"
-cask "elgato-camera-hub"
-cask "elgato-stream-deck"
-cask "elgato-wave-link"
-cask "firefox"
 cask "nerdswhofish/tap/fledge"
-cask "font-fira-mono-nerd-font"
-cask "ghostty"
 cask "google-chrome"
 cask "gcloud-cli"
-cask "intellij-idea"
-cask "iterm2"
-cask "keybase"
-cask "languagetool-desktop"
-cask "moom"
-cask "mutedeck"
-cask "obs"
-cask "obsidian"
 cask "nerdswhofish/tap/ollie-hooks"
 cask "paseo"
 cask "nerdswhofish/tap/trailwire"
-cask "session-manager-plugin"
-cask "sequel-ace"
 cask "spacelift-io/spacelift/spacectl" # a cask since 1.25, not a formula; there is no core spacectl
-cask "sublime-text"
-cask "synology-drive"
-cask "chatgpt"
 cask "1password-cli"
-cask "1password"
-cask "vorssaint"
-cask "zoom"
 
-mas "Apple Configurator", id: 1037126344
-mas "Slack", id: 803453959
-mas "The Unarchiver", id: 425424353
-mas "In Your Face: Meeting Reminder", id: 1476964367
-mas "Next Meeting", id: 1017470484
-mas "WireGuard", id: 1451685025
+unless agent_host
+  cask "arc"
+  cask "alfred"
+  cask "bruno"
+  cask "cloudflare-warp"
+  cask "discord"
+  cask "docker-desktop"
+  cask "drawio"
+  cask "elgato-camera-hub"
+  cask "elgato-stream-deck"
+  cask "elgato-wave-link"
+  cask "firefox"
+  cask "font-fira-mono-nerd-font"
+  cask "ghostty"
+  cask "intellij-idea"
+  cask "iterm2"
+  cask "keybase"
+  cask "languagetool-desktop"
+  cask "moom"
+  cask "mutedeck"
+  cask "obs"
+  cask "obsidian"
+  cask "session-manager-plugin"
+  cask "sequel-ace"
+  cask "sublime-text"
+  cask "synology-drive"
+  cask "chatgpt"
+  cask "1password"
+  cask "vorssaint"
+  cask "zoom"
 
+  mas "Apple Configurator", id: 1037126344
+  mas "Slack", id: 803453959
+  mas "The Unarchiver", id: 425424353
+  mas "In Your Face: Meeting Reminder", id: 1476964367
+  mas "Next Meeting", id: 1017470484
+  mas "WireGuard", id: 1451685025
+end
+
+# Provision Apple Configurator and its supervision identity at the mini-1 console.
 # Install full Xcode from the App Store or Apple Developer downloads for iOS builds
 # so the host can select a compatible version and complete first-launch setup.

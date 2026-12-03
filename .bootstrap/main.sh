@@ -40,8 +40,8 @@ step "Homebrew bundle (~/Brewfile is the tool list for every host)"
 # refuse the whole batch with reasonless "has failed!" lines; trust the
 # Brewfile's taps (tap lines and owner/tap/name entries) and every local tap.
 {
-  sed -n 's/^tap "\([^"]*\)".*/\1/p' "$HOME/Brewfile"
-  sed -n 's/^\(brew\|cask\) "\([^"/]*\/[^"/]*\)\/[^"]*".*/\2/p' "$HOME/Brewfile"
+  sed -n 's/^[[:space:]]*tap "\([^"]*\)".*/\1/p' "$HOME/Brewfile"
+  sed -En 's/^[[:space:]]*(brew|cask) "([^"/]*\/[^"/]*)\/[^"]*".*/\2/p' "$HOME/Brewfile"
   brew tap
 } | sort -u | while read -r tap; do
   brew trust "$tap" >/dev/null 2>&1 || true

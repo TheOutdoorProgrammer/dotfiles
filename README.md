@@ -22,29 +22,21 @@ On mini-1, restore the [standalone Codex CLI](https://learn.chatgpt.com/docs/cod
 yadm's built-in encryption uses GPG or OpenSSL. `yadm recovery` manages a separate age archive at `~/.local/share/yadm/mini-1.age`.
 The archive holds machine-local configuration and credentials required to restore mini-1. Keep the age identity in 1Password.
 
-Run `yadm recovery pack` on mini-1 to refresh the ciphertext. After a fresh clone, install `age`, recover the matching identity, and restore into a private empty directory:
+Use the local yadm checkout or clone from the canonical GitHub origin using the installation steps above. The origin supplies the published archive and commits. Local-only commits remain in the original checkout. Bootstrap registers `yadm recovery pack` to refresh the ciphertext on mini-1.
 
-```sh
-restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")"
-bash "$HOME/.config/yadm/recovery.sh" restore /path/to/age-identity "$restore_dir"
-```
-
-Bootstrap registers the `yadm recovery` alias. Set `YADM_RECOVERY_ARCHIVE` to restore from a verified off-host copy. Review the restored files and merge them into their original paths before starting the services. Remove the temporary directory and any temporary identity when finished.
-
-Restore Git-tracked dotfiles with local yadm and its canonical origin using the installation steps above. The origin supplies published commits. Local-only commits remain in the original yadm checkout.
-
-The NAS copy of `mini-1.age` can be extracted before cloning and while changes to the recovery script are unpublished. Install `age` and `op`. Authenticate to 1Password with authorized access to the CLI vault, then set `backup_dir` to the mounted recovery directory.
+After cloning, install `age` and the `1password-cli` cask. Sign in to 1Password with authorized access to the CLI vault, then restore into a private empty directory:
 
 ```zsh
 set +x
-set -o pipefail
 umask 077
-restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")"
-age -d -i <(op read 'op://CLI/sops-age-identity/data') "$backup_dir/mini-1.age" |
-  tar -xpkf - -C "$restore_dir"
+restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")" &&
+  op read 'op://CLI/sops-age-identity/data' > "$restore_dir/age-identity" &&
+  mkdir "$restore_dir/files" &&
+  bash "$HOME/.config/yadm/recovery.sh" restore \
+    "$restore_dir/age-identity" "$restore_dir/files"
 ```
 
-Restore the encrypted configuration before bootstrapping and starting Paseo, then sign in again to any clients that need an OAuth session.
+Review the staged files and merge them into their original paths before bootstrapping and starting Paseo. Sign in again to clients that need an OAuth session. Remove the staging directory and temporary identity after verification.
 
 Bootstrap wires Betterleaks into yadm. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
 

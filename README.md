@@ -14,14 +14,14 @@
 yadm's built-in encryption uses GPG or OpenSSL. `yadm recovery` manages a separate age archive at `~/.local/share/yadm/mini-1.age`.
 The archive holds machine-local configuration and credentials required to restore mini-1. Keep the age identity in 1Password.
 
-Run `yadm recovery pack` on mini-1 to refresh the ciphertext. After a fresh clone and bootstrap, install `age`, recover the matching identity, and restore into a private empty directory:
+Run `yadm recovery pack` on mini-1 to refresh the ciphertext. After a fresh clone, install `age`, recover the matching identity, and restore into a private empty directory:
 
 ```sh
 restore_dir="$(mktemp -d "${TMPDIR:-/tmp}/mini-1-restore.XXXXXX")"
-yadm recovery restore /path/to/age-identity "$restore_dir"
+bash "$HOME/.config/yadm/recovery.sh" restore /path/to/age-identity "$restore_dir"
 ```
 
-The command is also available as `bash ~/.config/yadm/recovery.sh` before bootstrap. Set `YADM_RECOVERY_ARCHIVE` to restore from a verified off-host copy. Review the restored files and merge them into their original paths before starting the services. Remove the temporary directory and any temporary identity when finished.
+Bootstrap registers the `yadm recovery` alias. Set `YADM_RECOVERY_ARCHIVE` to restore from a verified off-host copy. Review the restored files and merge them into their original paths before starting the services. Remove the temporary directory and any temporary identity when finished.
 
 If the off-host copy includes `dotfiles.bundle.age`, it contains the local Git history and refs. With the same identity available, decrypt and verify the bundle in a private temporary directory:
 

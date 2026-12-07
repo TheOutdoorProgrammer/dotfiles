@@ -9,7 +9,7 @@ bin/reviewhatch
 Library/LaunchAgents/com.nerdswhofish.reviewhatch.plist
 {{- end }}
 
-{{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1")) }}
+{{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (includeTemplate "hostname" .) "mini-1")) }}
 .claude.json
 .claude/mcp-servers.json
 .claude/settings.json

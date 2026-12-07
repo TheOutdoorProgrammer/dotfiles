@@ -43,6 +43,8 @@ Sign in to the Mac App Store before installing its Brewfile entries. GUI package
 
 ## Working with dotfiles
 
+On macOS, host selection and machine facts use `/bin/hostname` through the shared `hostname` template. Chezmoi's resolver-derived hostname can pick up local DNS or `/etc/hosts` aliases instead of the Mac's identity.
+
 `chezmoi source-path` shows the source checkout. Its `dot_` names become hidden files in your home directory, and `.tmpl` files are rendered on apply. Executable, private, and encrypted attributes describe the installed file.
 
 Use `chezmoi add ~/.zshrc` to adopt edits from home, or `chezmoi edit --apply ~/.zshrc` to edit in the source and apply the result. Commit the intended source changes through the normal Git checkout. Use `chezmoi apply` to apply the checked-out revision.

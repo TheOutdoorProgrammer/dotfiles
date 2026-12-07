@@ -1,4 +1,4 @@
-{{- if and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1") -}}
+{{- if and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (includeTemplate "hostname" .) "mini-1") -}}
 {{- include ".chezmoitemplates/encrypted_ollie-hooks-mini-1.toml.age" | decrypt -}}
 {{- else -}}
 {{- include ".chezmoitemplates/ollie-hooks-default.toml" -}}

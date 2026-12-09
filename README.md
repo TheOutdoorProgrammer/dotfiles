@@ -104,6 +104,25 @@ Bootstrap wires Betterleaks into the source checkout. When the configured reposi
 
 The private configuration preserves the MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
 
+### Workstation Codex recovery
+
+The workstation's `~/.codex/config.toml` is backed up separately from the mini-1 profile. It contains API keys and is installed with mode `0600`. Normal applies leave the workstation config in place. Refresh the encrypted backup after updating the config or rotating a key:
+
+```sh
+chezmoi encrypt --output "$(chezmoi source-path)/.chezmoitemplates/encrypted_codex-workstation-config.toml.age" \
+  "$HOME/.codex/config.toml"
+```
+
+To recover it, restore the age identity using the steps above, then decrypt the backup to a private staging directory:
+
+```sh
+codex_restore="$(mktemp -d "${TMPDIR:-/tmp}/codex-config.XXXXXX")"
+chezmoi decrypt --output "$codex_restore/config.toml" \
+  "$(chezmoi source-path)/.chezmoitemplates/encrypted_codex-workstation-config.toml.age"
+```
+
+Review the machine-local paths and trusted projects before installing the staged file as `~/.codex/config.toml` with mode `0600`. Keep any existing config until you have merged its local changes. Sign in again to OAuth providers as needed. Commit only the `.age` backup.
+
 ## Go module cache
 
 Bootstrap moves the Go module cache into `$HOME/Library/Caches/go-mod.noindex` and persists `GOMODCACHE` with `go env -w`.

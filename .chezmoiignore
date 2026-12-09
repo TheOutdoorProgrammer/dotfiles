@@ -1,13 +1,16 @@
 README.md
 dusk.md
 
+{{- if ne .chezmoi.os "darwin" }}
+.codex/config.toml
+{{- end }}
+
 {{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1")) }}
 .claude.json
 .claude/mcp-servers.json
 .claude/settings.json
 .claude/settings.local.json
 .codex/app-server-daemon
-.codex/config.toml
 .codex/helpers
 .codex/memories
 .codex/rules

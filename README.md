@@ -34,7 +34,7 @@ If any check fails, review the private checkout before allowing the next login u
      https://github.com/TheOutdoorProgrammer/dotfiles.git
    ```
 
-4. On mini-1, enable its private profile as described below. On other Macs, use the shared configuration.
+4. Restore the age identity as described below. On mini-1, also enable its private profile.
 5. Run `chezmoi apply`. The macOS bootstrap runs after the first successful apply and installs the vault-backed SSH identity on headless Macs. Have the SSH public files available first if you use a configured YubiKey agent. The Brewfile uses the short hostname to choose the headless Docker tools on mini-1.
 
 Use `chezmoi apply --exclude=scripts` if you want to install files before running setup. To rerun setup after signing in to Claude Code or resolving an incomplete dependency install, run `bash ~/.bootstrap/main.sh`.
@@ -69,8 +69,8 @@ For browser-based plan or code review, install the [Plannotator CLI](https://pla
 
 ## Private configuration
 
-The public source repository contains individual age-encrypted configuration files for mini-1. Other Macs apply the shared state.
-On mini-1, authenticate to 1Password with authorized access to the CLI vault and recover the existing age identity if needed.
+The public source repository stores the shared Codex config and the mini-1 private profile as individual age-encrypted files. All Macs use the same `~/.codex/config.toml`.
+Authenticate to 1Password with authorized access to the CLI vault and recover the existing age identity before applying the dotfiles:
 
 ```sh
 mkdir -p "$HOME/.config/sops/age"
@@ -78,11 +78,10 @@ chmod 700 "$HOME/.config/sops/age"
 if [ ! -s "$HOME/.config/sops/age/keys.txt" ]; then
   (umask 077; op read 'op://CLI/sops-age-identity/data' > "$HOME/.config/sops/age/keys.txt")
 fi
-chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration=true'
 ```
 
-Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
-Use `chezmoi add --encrypt PATH` to add an individual secret-bearing file. Follow the existing private naming and add its home-relative target to the mini-1 exclusions in `.chezmoiignore`. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
+On mini-1, run `chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration=true'` to enable its additional private files. Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
+Use `chezmoi re-add ~/.codex/config.toml` after editing the shared Codex config or rotating one of its keys. To add a new secret-bearing file, use `chezmoi add --encrypt PATH` and scope its target in `.chezmoiignore` where needed. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
 The mini-1 profile includes Fjord's language-server settings and seeds iTerm2 preferences and selected DaVinci Resolve application preferences. It leaves existing iTerm2 and Resolve preferences in place.
 The managed files cover configuration. Applications, native binaries, local databases and pending events, media, agent session history, and unpublished worktrees require separate recovery where needed. A reset removes any of those that exist only on that Mac. Managed configuration alone does not restore device approvals, the login Keychain, or OAuth sessions.
 
@@ -103,25 +102,6 @@ The second definition in that directory is the existing NFS mount job. Install a
 Bootstrap wires Betterleaks into the source checkout. When the configured repository-checks hooks directory is absent, bootstrap also enables Betterleaks for personal checkouts under `~/projects/src/github.com/TheOutdoorProgrammer/`. Run `bash ~/.bootstrap/personal-git-hooks.sh` after installing repository-checks to refresh the personal setting.
 
 The private configuration preserves the MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
-
-### Workstation Codex recovery
-
-The workstation's `~/.codex/config.toml` is backed up separately from the mini-1 profile. It contains API keys and is installed with mode `0600`. Normal applies leave the workstation config in place. Refresh the encrypted backup after updating the config or rotating a key:
-
-```sh
-chezmoi encrypt --output "$(chezmoi source-path)/.chezmoitemplates/encrypted_codex-workstation-config.toml.age" \
-  "$HOME/.codex/config.toml"
-```
-
-To recover it, restore the age identity using the steps above, then decrypt the backup to a private staging directory:
-
-```sh
-codex_restore="$(mktemp -d "${TMPDIR:-/tmp}/codex-config.XXXXXX")"
-chezmoi decrypt --output "$codex_restore/config.toml" \
-  "$(chezmoi source-path)/.chezmoitemplates/encrypted_codex-workstation-config.toml.age"
-```
-
-Review the machine-local paths and trusted projects before installing the staged file as `~/.codex/config.toml` with mode `0600`. Keep any existing config until you have merged its local changes. Sign in again to OAuth providers as needed. Commit only the `.age` backup.
 
 ## Go module cache
 

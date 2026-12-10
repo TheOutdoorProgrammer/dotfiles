@@ -3,6 +3,7 @@
 # Run this script directly to finish any steps that need a console session.
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck disable=SC1091
 . "$HERE/lib.sh"
 case "$(uname -m)" in
   arm64) brew_prefix=/opt/homebrew ;;
@@ -54,6 +55,12 @@ if brew bundle check --file="$HOME/Brewfile" --no-upgrade >/dev/null 2>&1; then
 elif [ "${free_gb:-0}" -lt 25 ]; then
   echo "only ${free_gb} GB free on /: skipping brew bundle until there is 25 GB (brew cleanup -s --prune=all, go clean -cache)"
 else
+  # Bundle selects the newest Homebrew Python, which Serena may not support yet.
+  if command -v uv >/dev/null 2>&1 || brew install uv; then
+    if ! uv tool list | grep '^serena-agent v' >/dev/null; then
+      uv tool install --python 3.13 serena-agent || echo "could not install Serena with Python 3.13"
+    fi
+  fi
   brew bundle install --file="$HOME/Brewfile" --no-upgrade ||
     echo "some Brewfile entries did not install; casks with installers and Mac App Store apps need a console session, rerun \`brew bundle\` there"
   brew cleanup -s --prune=all >/dev/null 2>&1
@@ -91,7 +98,7 @@ defaults -currentHost write -g com.apple.swipescrolldirection -bool false
 defaults -currentHost write -g com.apple.mouse.scaling -float "3.0"
 
 step "gh copilot extension"
-gh extension list 2>/dev/null | grep -q gh-copilot || gh extension install github/gh-copilot
+grep -q gh-copilot <<< "$(gh extension list 2>/dev/null)" || gh extension install github/gh-copilot
 
 step "agent-slack"
 command -v agent-slack >/dev/null 2>&1 ||

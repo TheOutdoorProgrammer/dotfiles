@@ -98,6 +98,7 @@ brew "tfsort"
 brew "tmux"
 brew "tree"
 brew "uv"          # runs the nano-banana-pro image script's inline deps
+uv "serena-agent"
 brew "typescript-language-server"
 brew "wget"
 brew "yamllint"

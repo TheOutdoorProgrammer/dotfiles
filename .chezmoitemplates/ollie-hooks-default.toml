@@ -30,13 +30,6 @@ verb = "Check"
 events = ["PreToolUse"]
 tools = ["mcp__home-assistant__ha_config_set_dashboard_resource"]
 
-[custom_rules.question-use-hoot]
-enabled = true
-startup_cmd = "ollie-custom-rules"
-verb = "Check"
-events = ["PreToolUse"]
-tools = ["AskUserQuestion"]
-
 [custom_rules.teammate-env]
 enabled = true
 startup_cmd = "ollie-custom-rules"

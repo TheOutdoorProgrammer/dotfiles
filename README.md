@@ -103,6 +103,12 @@ Bootstrap wires Betterleaks into the source checkout. When the configured reposi
 
 The private configuration preserves the MCP manifest and Claude Code's active user registrations in `~/.claude.json`. Bootstrap registers missing defaults from `~/.claude/mcp-servers.example.json`, whose credentials use environment references or provider sign-in. Claude's setup command takes server configuration as an argument.
 
+## ReviewHatch on macOS
+
+The Brewfile installs ReviewHatch from the Nerds Who Fish tap. Chezmoi tracks the shared review policy, Codex hooks, and user LaunchAgent. ReviewHatch runs the configured linters for native Codex patches. Ollie Hooks still runs its other configured checks.
+
+On first setup, run `~/bin/reviewhatch setup` to create the prompt files and local storage. Create `~/Library/Logs/ReviewHatch` before loading the user LaunchAgent in the logged-in account. Open <http://127.0.0.1:41871> on the agent host. For a remote host, use an SSH tunnel or the authenticated proxy described in [ReviewHatch remote access](https://github.com/NerdsWhoFish/ReviewHatch/blob/main/docs/remote-access.md).
+
 ## Go module cache
 
 Bootstrap moves the Go module cache into `$HOME/Library/Caches/go-mod.noindex` and persists `GOMODCACHE` with `go env -w`.

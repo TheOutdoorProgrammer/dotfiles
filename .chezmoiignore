@@ -3,6 +3,10 @@ dusk.md
 
 {{- if ne .chezmoi.os "darwin" }}
 .codex/config.toml
+.codex/hooks.json
+.config/reviewhatch
+bin/reviewhatch
+Library/LaunchAgents/com.nerdswhofish.reviewhatch.plist
 {{- end }}
 
 {{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (first (splitList "." .chezmoi.hostname)) "mini-1")) }}

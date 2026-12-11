@@ -46,7 +46,9 @@ brew "git-lfs"
 brew "git-town"   # joey's `git` wrapper depends on it (hack/sync/propose)
 brew "glances"    # Serves host metrics for the Glance dashboard.
 brew "go"
+brew "golangci-lint"
 brew "goreleaser"
+brew "gopls"
 brew "gnupg"
 brew "hadolint"
 brew "handbrake"  # Provides the HandBrakeCLI executable used by Tdarr.
@@ -68,8 +70,10 @@ brew "mas"
 # NOT here — scripts/boot-update.sh `go install`s it (home repo ADR 0001).
 brew "mise"
 brew "neovim"
+brew "node"
 brew "languagetool"
 brew "opa"
+brew "opentofu"
 brew "pinentry-mac"
 brew "plannotator/tap/plannotator-tui"
 brew "podman" unless agent_host
@@ -122,6 +126,7 @@ cask "google-chrome"
 cask "gcloud-cli"
 cask "nerdswhofish/tap/ollie-hooks"
 cask "paseo"
+cask "nerdswhofish/tap/reviewhatch"
 cask "nerdswhofish/tap/trailwire"
 cask "spacelift-io/spacelift/spacectl" # a cask since 1.25, not a formula; there is no core spacectl
 cask "1password-cli"

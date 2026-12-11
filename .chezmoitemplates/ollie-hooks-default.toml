@@ -5,7 +5,7 @@ max_comment_lines = 3
 max_line_length = 80
 
 [rules.lint]
-enabled = true
+enabled = false
 
 [rules.mermaid-stream]
 enabled = true

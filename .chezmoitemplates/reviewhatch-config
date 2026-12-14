@@ -1,0 +1,16 @@
+{{- $host := includeTemplate "hostname" . -}}
+{{- $managed := or (eq $host "mini-1") (eq $host "Joeys-work-MBP") -}}
+{{- $input := trimPrefix "# Managed ReviewHatch settings.\n" .chezmoi.stdin -}}
+{{- if or (not $managed) (not (trim $input)) -}}
+  {{- $input = include ".chezmoitemplates/encrypted_reviewhatch.yaml.age" | decrypt -}}
+{{- end -}}
+{{- if $managed -}}
+  {{- $address := ternary "0.0.0.0" "127.0.0.1" (eq $host "mini-1") -}}
+  {{- $config := fromYaml $input | default dict -}}
+  {{- $listen := get $config "listen" | default dict -}}
+  {{- $agent := get $config "agent" | default dict -}}
+  {{- if or (ne (get $listen "address") $address) (ne (get $agent "default_mode") "non-blocking") -}}
+    {{- $input = $config | setValueAtPath "listen.address" $address | setValueAtPath "agent.default_mode" "non-blocking" | toYaml -}}
+  {{- end -}}
+{{- end -}}
+{{- printf "\n%s" $input -}}

@@ -1,0 +1,6 @@
+{{- if eq .chezmoi.os "darwin" -}}
+{{- /* Resolver aliases can replace chezmoi's hostname on macOS. */ -}}
+{{- output "/bin/hostname" | trim | splitList "." | first -}}
+{{- else -}}
+{{- .chezmoi.hostname -}}
+{{- end -}}

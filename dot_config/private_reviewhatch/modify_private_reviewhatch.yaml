@@ -1,0 +1,2 @@
+--- # chezmoi:modify-template
+# Managed ReviewHatch settings.{{ includeTemplate "reviewhatch-config" . -}}

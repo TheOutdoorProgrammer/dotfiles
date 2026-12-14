@@ -69,7 +69,7 @@ For browser-based plan or code review, install the [Plannotator CLI](https://pla
 
 ## Private configuration
 
-The public source repository stores the shared Codex config and the mini-1 private profile as individual age-encrypted files. All Macs use the same `~/.codex/config.toml`.
+The public source repository stores the shared Codex config template and the mini-1 private profile as individual age-encrypted files. The template renders `~/.codex/config.toml` on every Mac and includes the MintMCP servers only on `Joeys-work-MBP`.
 Authenticate to 1Password with authorized access to the CLI vault and recover the existing age identity before applying the dotfiles:
 
 ```sh
@@ -81,7 +81,7 @@ fi
 ```
 
 On mini-1, run `chezmoi init --data=false --promptBool 'Restore the private mini-1 configuration=true'` to enable its additional private files. Run `chezmoi apply` after configuring the identity. Sign in again to clients that need an OAuth session.
-Use `chezmoi re-add ~/.codex/config.toml` after editing the shared Codex config or rotating one of its keys. To add a new secret-bearing file, use `chezmoi add --encrypt PATH` and scope its target in `.chezmoiignore` where needed. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
+Use `chezmoi edit ~/.codex/config.toml` to update the encrypted source template and retain its hostname condition. Keep MintMCP registrations inside the work MacBook condition. To add a new secret-bearing file, use `chezmoi add --encrypt PATH` and scope its target in `.chezmoiignore` where needed. Review the staged names and commit only ciphertext. Encrypted entries with `create_` restore absent files while keeping existing runtime configuration.
 The mini-1 profile includes Fjord's language-server settings and seeds iTerm2 preferences and selected DaVinci Resolve application preferences. It leaves existing iTerm2 and Resolve preferences in place.
 The managed files cover configuration. Applications, native binaries, local databases and pending events, media, agent session history, and unpublished worktrees require separate recovery where needed. A reset removes any of those that exist only on that Mac. Managed configuration alone does not restore device approvals, the login Keychain, or OAuth sessions.
 

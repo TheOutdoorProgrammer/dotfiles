@@ -7,6 +7,7 @@
 **/__pycache__/*
 **/.tool-versions
 **/.sisyphus/**
+.reviewhatch.yaml
 
 # Claude Code — ignore ephemeral/sensitive, track config.
 # settings.json is deliberately NOT tracked: it's per-machine (model, plugins,

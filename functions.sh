@@ -78,28 +78,29 @@ cursor-agent() {
   j cursor yolo "$@"
 }
 
-# Pick a coding agent (codex, cursor, claude) and launch it here in permissive
-# mode, as `code` always did for Claude. `code <agent> [args]` skips the picker.
+# Use `code <tool> [args]` to skip the picker and pass arguments through.
 code() {
-  local agent=$1
-  if [[ -n "$agent" ]]; then
+  local tool=$1
+  if [[ -n "$tool" ]]; then
     shift
   elif command -v fzf >/dev/null 2>&1; then
-    agent=$(printf '%s\n' \
+    tool=$(printf '%s\n' \
       $'codex\tOpenAI Codex' \
+      $'vscode\tVisual Studio Code' \
       $'cursor\tCursor agent' \
       $'claude\tClaude Code' \
-      | fzf --height=~8 --reverse --prompt='agent > ' --delimiter=$'\t' --with-nth=1,2 | cut -f1) || return
+      | fzf --height=~8 --reverse --prompt='tool > ' --delimiter=$'\t' --with-nth=1,2 | cut -f1) || return
   else
     local choice
-    select choice in codex cursor claude; do agent=$choice; break; done
+    select choice in codex vscode cursor claude; do tool=$choice; break; done
   fi
-  [[ -z "$agent" ]] && return
-  case "$agent" in
+  [[ -z "$tool" ]] && return
+  case "$tool" in
   claude) claude "$@" ;;
   cursor) j cursor yolo "$@" ;;
   codex) j codex yolo "$@" ;;
-  *) print -u2 "code: unknown agent '$agent' (codex, cursor, claude)"; return 1 ;;
+  vscode) command code "$@" ;;
+  *) print -u2 "code: unknown tool '$tool' (codex, vscode, cursor, claude)"; return 1 ;;
   esac
 }
 

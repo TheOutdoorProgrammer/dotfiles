@@ -6,6 +6,7 @@ dusk.md
 .codex/hooks.json
 .config/reviewhatch
 bin/reviewhatch
+Library/Application Support/Code
 Library/LaunchAgents/com.nerdswhofish.reviewhatch.plist
 {{- end }}
 

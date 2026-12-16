@@ -1,0 +1,9 @@
+{
+  "workbench.colorTheme": "Dracula Pro",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
+  "chatgpt.openOnStartup": true,
+  "files.autoSave": "afterDelay",
+  "terminal.integrated.fontFamily": "'FiraMono Nerd Font Mono', monospace",
+  "editor.fontFamily": "'Fira Code', monospace",
+  "editor.fontLigatures": true
+}

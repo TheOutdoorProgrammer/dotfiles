@@ -99,7 +99,12 @@ code() {
   claude) claude "$@" ;;
   cursor) j cursor yolo "$@" ;;
   codex) j codex yolo "$@" ;;
-  vscode) command code "$@" ;;
+  vscode)
+    if (( $# == 0 )); then
+      set -- .
+    fi
+    command code "$@"
+    ;;
   *) print -u2 "code: unknown tool '$tool' (codex, vscode, cursor, claude)"; return 1 ;;
   esac
 }

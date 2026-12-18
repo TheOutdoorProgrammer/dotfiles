@@ -228,7 +228,7 @@
           {
             "type": "command",
             "command": "/Users/joeystout/bin/reviewhatch agent hook codex",
-            "timeout": 8
+            "timeout": 660
           }
         ]
       },

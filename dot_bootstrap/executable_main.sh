@@ -31,7 +31,7 @@ step "1Password service account"
 load_vault_service_account || exit 1
 echo "ok: ~/OP.sh present"
 
-step "git identity: YubiKey when present, the vault's agent key otherwise"
+step "configure Git signing identity"
 # Before the bundle: the tracked ssh config routes every git@github.com clone
 # (taps included) through this identity.
 ensure_agent_identity || exit 1

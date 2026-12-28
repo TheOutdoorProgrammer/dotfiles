@@ -35,7 +35,7 @@ If any check fails, review the private checkout before allowing the next login u
    ```
 
 4. Restore the age identity as described below. On mini-1, also enable its private profile.
-5. Run `chezmoi apply`. The macOS bootstrap runs after the first successful apply and installs the vault-backed SSH identity on headless Macs. Have the SSH public files available first if you use a configured YubiKey agent. The Brewfile uses the short hostname to choose the headless Docker tools on mini-1.
+5. For Bitwarden Desktop, install the direct macOS client, enable its SSH agent, and save the verified public key at `~/.ssh/id_bitwarden.pub` before running `chezmoi apply`. This file selects the desktop identity even when the app is closed. Start and unlock Bitwarden to sign or connect. Other Macs keep their existing PIV or shared headless identity. The Brewfile uses the short hostname to choose the headless Docker tools on mini-1.
 
 Use `chezmoi apply --exclude=scripts` if you want to install files before running setup. To rerun setup after signing in to Claude Code or resolving an incomplete dependency install, run `bash ~/.bootstrap/main.sh`.
 Once GitHub SSH is working, use `chezmoi git -- remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git` for SSH pushes.

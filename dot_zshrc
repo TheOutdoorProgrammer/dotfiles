@@ -26,7 +26,11 @@ export BREW_PATH=$(brew --prefix)
 
 # GPG and SSH config
 export GPG_TTY="$(tty)"
-export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+if [[ -f "$HOME/.ssh/id_bitwarden.pub" ]]; then
+  export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
+else
+  export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
+fi
 
 # OHMYZSH and POWERLEVEL10K Config
 ZSH_DISABLE_COMPFIX=true

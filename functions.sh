@@ -9,6 +9,10 @@ sourceHome() {
 # Run a command needing the OpenPGP applet (sops -d, gpg --card-status).
 # scdaemon and the PIV ssh-agent cannot hold the card at once, so hand it over.
 withgpgcard() {
+  if [ -f "$HOME/.ssh/id_bitwarden.pub" ]; then
+    "$@"
+    return $?
+  fi
   local rc lock="${TMPDIR:-/tmp}/.piv-gpg-inflight"
   : >"$lock"
   trap 'rm -f "$lock"' INT TERM
@@ -23,6 +27,10 @@ withgpgcard() {
 
 # Take the YubiKey back for SSH after a bare gpg command stole it
 pivfix() {
+  if [ -f "$HOME/.ssh/id_bitwarden.pub" ]; then
+    SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock" ssh-add -l
+    return $?
+  fi
   "$HOME/projects/src/github.com/TheOutdoorProgrammer/home/scripts/piv-reacquire.sh" &&
     ssh-add -l
 }

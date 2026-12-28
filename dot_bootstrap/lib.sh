@@ -80,13 +80,13 @@ vault_get() {
   fi
 }
 
-# ensure_agent_identity points ~/.ssh/id_signing at the key this host can use:
-# the YubiKey's PIV key when its agent socket exists, otherwise the shared
-# agent key, fetched from the vault the first time (home repo ADR 0005).
+# Match SSH's identity choice even if login runs before Bitwarden starts.
 ensure_agent_identity() {
   local ssh_dir="$HOME/.ssh" target tmp public stored
   mkdir -p "$ssh_dir" && chmod 700 "$ssh_dir" || return 1
-  if [ -S "$ssh_dir/agent.sock" ]; then
+  if [ -f "$ssh_dir/id_bitwarden.pub" ]; then
+    target="id_bitwarden.pub"
+  elif [ -S "$ssh_dir/agent.sock" ]; then
     target="id_piv_auth.pub"
   else
     target="id_agent"

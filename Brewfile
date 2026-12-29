@@ -161,7 +161,6 @@ unless agent_host
   cask "synology-drive"
   cask "chatgpt"
   cask "1password"
-  cask "bitwarden"
   cask "visual-studio-code"
   cask "vorssaint"
   cask "zoom"

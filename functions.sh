@@ -9,7 +9,7 @@ sourceHome() {
 # Run a command needing the OpenPGP applet (sops -d, gpg --card-status).
 # scdaemon and the PIV ssh-agent cannot hold the card at once, so hand it over.
 withgpgcard() {
-  if [ -f "$HOME/.ssh/id_signer.pub" ] || [ -f "$HOME/.ssh/id_bitwarden.pub" ]; then
+  if [ -f "$HOME/.ssh/id_signer.pub" ]; then
     "$@"
     return $?
   fi
@@ -29,10 +29,6 @@ withgpgcard() {
 pivfix() {
   if [ -f "$HOME/.ssh/id_signer.pub" ]; then
     SSH_AUTH_SOCK="$HOME/.config/signer/ssh.sock" ssh-add -l
-    return $?
-  fi
-  if [ -f "$HOME/.ssh/id_bitwarden.pub" ]; then
-    SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock" ssh-add -l
     return $?
   fi
   "$HOME/projects/src/github.com/TheOutdoorProgrammer/home/scripts/piv-reacquire.sh" &&

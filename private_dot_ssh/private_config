@@ -2,25 +2,20 @@
 Include "/Users/joeystout/.config/rex/ssh_config"
 Include ~/.orbstack/ssh/config
 
-# A stopped desktop agent must not select the headless key.
+# A stopped Signer client must not select the headless key.
 Match exec "test -f ~/.ssh/id_signer.pub"
     IdentitiesOnly yes
     IdentityAgent ~/.config/signer/ssh.sock
     IdentityFile ~/.ssh/id_signer.pub
 
-Match exec "test ! -f ~/.ssh/id_signer.pub && test -f ~/.ssh/id_bitwarden.pub"
-    IdentitiesOnly yes
-    IdentityAgent ~/.bitwarden-ssh-agent.sock
-    IdentityFile ~/.ssh/id_bitwarden.pub
+Match exec "test ! -f ~/.ssh/id_signer.pub && test -S ~/.ssh/agent.sock && /Users/joeystout/projects/src/github.com/TheOutdoorProgrammer/home/scripts/piv-ssh-precheck.sh"
 
-Match exec "test ! -f ~/.ssh/id_signer.pub && test ! -f ~/.ssh/id_bitwarden.pub && test -S ~/.ssh/agent.sock && /Users/joeystout/projects/src/github.com/TheOutdoorProgrammer/home/scripts/piv-ssh-precheck.sh"
-
-Match exec "test ! -f ~/.ssh/id_signer.pub && test ! -f ~/.ssh/id_bitwarden.pub && test -S ~/.ssh/agent.sock"
+Match exec "test ! -f ~/.ssh/id_signer.pub && test -S ~/.ssh/agent.sock"
     IdentitiesOnly yes
     IdentityAgent ~/.ssh/agent.sock
     IdentityFile ~/.ssh/id_rsa_yubikey.pub
 
-Match exec "test ! -f ~/.ssh/id_signer.pub && test ! -f ~/.ssh/id_bitwarden.pub && test ! -S ~/.ssh/agent.sock"
+Match exec "test ! -f ~/.ssh/id_signer.pub && test ! -S ~/.ssh/agent.sock"
     IdentitiesOnly yes
     IdentityFile ~/.ssh/id_agent
 

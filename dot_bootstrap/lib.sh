@@ -80,11 +80,13 @@ vault_get() {
   fi
 }
 
-# Match SSH's identity choice even if login runs before Bitwarden starts.
+# Choose by enrollment even if login runs before the selected agent starts.
 ensure_agent_identity() {
   local ssh_dir="$HOME/.ssh" target tmp public stored
   mkdir -p "$ssh_dir" && chmod 700 "$ssh_dir" || return 1
-  if [ -f "$ssh_dir/id_bitwarden.pub" ]; then
+  if [ -f "$ssh_dir/id_signer.pub" ]; then
+    target="id_signer.pub"
+  elif [ -f "$ssh_dir/id_bitwarden.pub" ]; then
     target="id_bitwarden.pub"
   elif [ -S "$ssh_dir/agent.sock" ]; then
     target="id_piv_auth.pub"

@@ -15,6 +15,11 @@ printf 'public fixture\n' >id_bitwarden.pub
 ensure_agent_identity
 test "$(readlink id_signing)" = id_bitwarden.pub
 test ! -e id_agent
+printf 'signer fixture\n' >id_signer.pub
+ensure_agent_identity
+test "$(readlink id_signing)" = id_signer.pub
+test ! -e id_agent
+mv id_signer.pub signer-saved.pub
 ensure_agent_identity
 test "$(readlink id_signing)" = id_bitwarden.pub
 

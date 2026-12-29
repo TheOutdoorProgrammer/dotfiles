@@ -26,7 +26,9 @@ export BREW_PATH=$(brew --prefix)
 
 # GPG and SSH config
 export GPG_TTY="$(tty)"
-if [[ -f "$HOME/.ssh/id_bitwarden.pub" ]]; then
+if [[ -f "$HOME/.ssh/id_signer.pub" ]]; then
+  export SSH_AUTH_SOCK="$HOME/.config/signer/ssh.sock"
+elif [[ -f "$HOME/.ssh/id_bitwarden.pub" ]]; then
   export SSH_AUTH_SOCK="$HOME/.bitwarden-ssh-agent.sock"
 else
   export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"

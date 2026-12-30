@@ -53,7 +53,6 @@ Chezmoi installs the same `dot_codex/private_AGENTS.md` as `~/.codex/AGENTS.md` 
 
 Use `chezmoi add ~/.zshrc` to adopt edits from home, or `chezmoi edit --apply ~/.zshrc` to edit in the source and apply the result. Commit the intended source changes through the normal Git checkout. Use `chezmoi apply` to apply the checked-out revision.
 The agent skill and LazyVim lockfiles seed fresh installations. Chezmoi keeps existing copies so local tool updates survive later applies.
-The login updater fast-forwards a clean source and applies changes with setup scripts disabled. It leaves local modifications for you to review.
 
 ## tmux plugins
 

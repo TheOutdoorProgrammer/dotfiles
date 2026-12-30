@@ -122,7 +122,7 @@ command -v agent-slack >/dev/null 2>&1 ||
 
 step "home repo"
 if [ -d "$HOME_REPO" ]; then
-  git -C "$HOME_REPO" pull -q --ff-only || echo "home repo is not fast-forwardable here; boot-update reconciles it"
+  git -C "$HOME_REPO" pull -q --ff-only || echo "Could not update $HOME_REPO. Check its Git status before retrying." >&2
 else
   ghq get TheOutdoorProgrammer/home || exit 1
 fi
@@ -196,22 +196,6 @@ if command -v moshi-hook >/dev/null 2>&1; then
   for agent in claude codex cursor; do
     moshi-hook install --target "$agent" >/dev/null 2>&1 && echo "moshi-hook: $agent"
   done
-fi
-
-step "boot-update LaunchAgent"
-PLIST="$HOME/Library/LaunchAgents/zone.stout.boot-update.plist"
-domain="gui/$(id -u)"
-mkdir -p "$(dirname "$PLIST")" "$HOME/Library/Logs" || exit 1
-if [ ! -f "$PLIST" ]; then
-  cp "$HOME_REPO/scripts/zone.stout.boot-update.plist" "$PLIST" || exit 1
-fi
-if ! launchctl print "$domain/zone.stout.boot-update" >/dev/null 2>&1; then
-  if launchctl bootstrap "$domain" "$PLIST"; then
-    echo "boot-update agent loaded"
-  else
-    echo "Could not load the boot-update agent. Rerun \`bash ~/.bootstrap/main.sh\` from a logged-in macOS session." >&2
-    exit 1
-  fi
 fi
 
 printf '\nbootstrap done\n'

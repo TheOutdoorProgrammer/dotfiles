@@ -1,6 +1,4 @@
 #!/bin/bash
-# Shared by ~/.bootstrap/main.sh (the macOS bootstrap) and the home repo's
-# scripts/boot-update.sh for host setup operations.
 
 ensure_go_module_cache() {
   local target="$1" current source_device target_device

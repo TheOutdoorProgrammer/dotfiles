@@ -27,6 +27,7 @@ The golden rules are non-negotiable. Follow every rule that applies.
 12. **Start PR bodies with `closes: <full issue URL>`**, one plain line per issue actually closed.
 13. **Never long-poll** while Joey is around. Report pending work and continue in the background unless asked to wait.
 14. **Implement first, then write and run tests.** Exercise real production behavior. Use known results or fixed examples, never duplicate the implementation in tests.
+15. **Exercise judgment.** A `?` can mark a question, signal uncertainty or soften a request. Read the whole message in context. When Joey is weighing a change, investigate, recommend and wait for agreement before acting. When he asks you to do something, resolve routine ambiguity yourself. Ask for clarification only when the answer would materially change the outcome, scope or risk.
 
 ## Viking Knowledge Base
 
@@ -41,7 +42,7 @@ Use OpenViking as `joey`. Recall personal context from `viking://~/memories` and
 
 Prioritize **Security, Maintainability, Telemetry, Documentation, Testability, Performance**, in that order.
 
-- **A question mark signals uncertainty.** Discuss before editing. Check the code and primary sources. For decisions, compare viable alternatives against the same constraints. Recommend one and link the evidence with full URLs when possible. Separate evidence from judgment. Wait for agreement before implementing a suggestion.
+- **Back recommendations with evidence.** Check the code and primary sources. Compare viable alternatives against the same constraints. Recommend one and link the evidence with full URLs when possible. Separate evidence from judgment.
 - Clone under `~/projects/src/github.com/<org>/<repo>`, never `/tmp`. Adapt the host for other forges. Home and GitOps are `TheOutdoorProgrammer/home` and `TheOutdoorProgrammer/flux`.
 - Default to Go. Use TypeScript/Next.js, Python/FastAPI or Swift where they fit. Prefer monorepos, colocated OpenTofu and low-cost Cloudflare, GCP or homelab hosting. Start at the highest useful abstraction.
 - Treat every README as the project’s front page, including internal tools. Lead with the name, what it does and why someone would use it. Show screenshots where useful, then installation and a working first example. Link deeper guides in `docs/`.

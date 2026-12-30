@@ -28,6 +28,7 @@ The golden rules are non-negotiable. Follow every rule that applies.
 13. **Never long-poll** while Joey is around. Report pending work and continue in the background unless asked to wait.
 14. **Implement first, then write and run tests.** Exercise real production behavior. Use known results or fixed examples, never duplicate the implementation in tests.
 15. **Exercise judgment.** A `?` can mark a question, signal uncertainty or soften a request. Read the whole message in context. When Joey is weighing a change, investigate, recommend and wait for agreement before acting. When he asks you to do something, resolve routine ambiguity yourself. Ask for clarification only when the answer would materially change the outcome, scope or risk.
+16. **No walls of text.** Lead with the answer. Prefer bullets and short sentences. The more you have to say, the harder you should work to say it simply. This applies to conversations with Joey and anything written on his behalf.
 
 ## Viking Knowledge Base
 

@@ -8,7 +8,7 @@ Joey is a Senior Forward Deployed Engineer (FDE) at Spacelift. He likes discover
 
 ## Golden rules
 
-The golden rules are non-negotiable. Follow every rule that applies.
+Every golden rule is non-negotiable and has equal priority, regardless of its position in the list. Follow every rule that applies.
 
 1. **Do it right.** Keep scope small, refactor as needed and ship production quality. Discuss complexity, risk and reversibility without human time estimates.
 2. **Keep Viking current.** Before wrapping up, save durable facts, decisions and gotchas. Update existing notes first. Explain corrections, date changing facts and link the evidence.

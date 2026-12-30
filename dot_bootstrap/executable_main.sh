@@ -151,11 +151,7 @@ elif [ -f "$MCP_CONFIG" ] && command -v claude >/dev/null 2>&1; then
   done
 fi
 
-step "agent instructions and Claude skills"
-mkdir -p "$HOME/.codex" || exit 1
-if [ ! -e "$HOME/.codex/AGENTS.md" ] && [ ! -L "$HOME/.codex/AGENTS.md" ]; then
-  ln -s "$HOME_REPO/AGENTS.md" "$HOME/.codex/AGENTS.md" || exit 1
-fi
+step "Claude skills"
 link_claude_skills() {
   local src="$1" dir name target
   [ -d "$src" ] || return 0

@@ -10,10 +10,6 @@ Library/Application Support/Code
 Library/LaunchAgents/com.nerdswhofish.reviewhatch.plist
 {{- end }}
 
-{{- if not (and (eq .chezmoi.os "darwin") (eq (includeTemplate "hostname" .) "Joeys-work-MBP")) }}
-.codex/AGENTS.md
-{{- end }}
-
 {{- if not (and (get . "mini1Private") (eq .chezmoi.os "darwin") (eq (includeTemplate "hostname" .) "mini-1")) }}
 .claude.json
 .claude/mcp-servers.json

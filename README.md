@@ -45,7 +45,7 @@ Sign in to the Mac App Store before installing its Brewfile entries. GUI package
 
 On macOS, host selection and machine facts use `/bin/hostname` through the shared `hostname` template. Chezmoi's resolver-derived hostname can pick up local DNS or `/etc/hosts` aliases instead of the Mac's identity.
 
-On the work MacBook, chezmoi installs `dot_codex/private_AGENTS.md` as `~/.codex/AGENTS.md`. The source is public. The `private_` prefix sets local file permissions. Other Macs use the Home repo link created by bootstrap.
+Chezmoi installs the same `dot_codex/private_AGENTS.md` as `~/.codex/AGENTS.md` on every Mac. The source is public. The `private_` prefix sets local file permissions.
 
 `chezmoi source-path` shows the source checkout. Its `dot_` names become hidden files in your home directory, and `.tmpl` files are rendered on apply. Executable, private, and encrypted attributes describe the installed file.
 

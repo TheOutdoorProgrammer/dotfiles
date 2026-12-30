@@ -33,16 +33,6 @@
         "matcher": "^apply_patch$"
       },
       {
-        "hooks": [
-          {
-            "command": "/Users/joeystout/.codex/rex-agent-close.sh",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "close_agent"
-      },
-      {
         "matcher": "^update_plan$",
         "hooks": [
           {
@@ -133,15 +123,6 @@
       {
         "hooks": [
           {
-            "command": "/Users/joeystout/.codex/rex-session-end.sh",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
             "type": "command",
             "command": "/Users/joeystout/bin/reviewhatch agent hook codex",
             "timeout": 3
@@ -164,44 +145,10 @@
         "hooks": [
           {
             "type": "command",
-            "command": "/bin/sh -c 'rex __internal session-start --agent codex --feature-session-naming=false 2>/dev/null || true'",
-            "timeout": 5,
-            "statusMessage": "Loading Rex terminal context"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
-            "type": "command",
             "command": "/Users/joeystout/bin/reviewhatch agent hook codex",
             "timeout": 8
           }
         ]
-      }
-    ],
-    "SubagentStart": [
-      {
-        "hooks": [
-          {
-            "command": "/Users/joeystout/.codex/rex-subagent-start.sh",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "*"
-      }
-    ],
-    "SubagentStop": [
-      {
-        "hooks": [
-          {
-            "command": "/Users/joeystout/.codex/rex-subagent-stop.sh",
-            "timeout": 5,
-            "type": "command"
-          }
-        ],
-        "matcher": "*"
       }
     ],
     "Stop": [

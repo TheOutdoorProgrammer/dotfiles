@@ -49,7 +49,7 @@ Prioritize **Security, Maintainability, Telemetry, Documentation, Testability, P
 - Treat every README as the project’s front page, including internal tools. Lead with the name, what it does and why someone would use it. Show screenshots where useful, then installation and a working first example. Link deeper guides in `docs/`.
 - Apply the same security, testing and licensing standards everywhere. An internal tool can assume a documented team setup. Give customers an installable package or image, sensible defaults and actionable errors without relying on insider knowledge.
 - Prefer an enabled MCP tool when it fits, otherwise use direct CLIs. Report missing tools. If a wrapper’s CLI is absent, stop and suggest installing it. Never hardcode another copy.
-- Reuse the same Rex pane for sequential commands. Open another only when useful. Leave Joey’s panes alone and close temporary ones when done.
+- Run commands directly and use SSH for remote work. Do not use Rex.
 
 ### Telemetry
 

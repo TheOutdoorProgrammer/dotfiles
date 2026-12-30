@@ -41,6 +41,8 @@ Use `chezmoi apply --exclude=scripts` if you want to install files before runnin
 Once GitHub SSH is working, use `chezmoi git -- remote set-url origin git@github.com:TheOutdoorProgrammer/dotfiles.git` for SSH pushes.
 Sign in to the Mac App Store before installing its Brewfile entries. GUI packages that require local confirmation may need a console session.
 
+Workstation bootstrap builds Platypus 5.5.0 from its pinned upstream source through the local Homebrew formula in `.bootstrap/formula/platypus.rb`. This requires full Xcode. The upstream Homebrew cask is disabled because it fails Gatekeeper; bootstrap does not bypass Gatekeeper. Only the local Platypus formula is trusted. Bootstrap registers `~/Applications/Viking Studio.app` for `viking://` links and opens the selected Studio file in Chrome. It expands `viking://~/` to Joey's user root. Rerun `bash ~/.bootstrap/viking-handler.sh` to rebuild or register the handler. mini-1 skips these GUI tools.
+
 ## Working with dotfiles
 
 On macOS, host selection and machine facts use `/bin/hostname` through the shared `hostname` template. Chezmoi's resolver-derived hostname can pick up local DNS or `/etc/hosts` aliases instead of the Mac's identity.

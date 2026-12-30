@@ -36,6 +36,16 @@ step "configure Git signing identity"
 # (taps included) through this identity.
 ensure_agent_identity || exit 1
 
+if [ "$(hostname -s)" != "mini-1" ]; then
+  step "local Platypus formula"
+  brew tap-new theoutdoorprogrammer/local >/dev/null 2>&1 ||
+    brew --repo theoutdoorprogrammer/local >/dev/null || exit 1
+  local_tap=$(brew --repo theoutdoorprogrammer/local) || exit 1
+  mkdir -p "$local_tap/Formula" || exit 1
+  cp "$HERE/formula/platypus.rb" "$local_tap/Formula/platypus.rb" || exit 1
+  brew trust theoutdoorprogrammer/local/platypus || exit 1
+fi
+
 step "Homebrew bundle (~/Brewfile is the tool list for every host)"
 # One untrusted tap, even one the Brewfile never names, makes `brew bundle`
 # refuse the whole batch with reasonless "has failed!" lines; trust the
@@ -45,6 +55,7 @@ step "Homebrew bundle (~/Brewfile is the tool list for every host)"
   sed -En 's/^[[:space:]]*(brew|cask) "([^"/]*\/[^"/]*)\/[^"]*".*/\2/p' "$HOME/Brewfile"
   brew tap
 } | sort -u | while read -r tap; do
+  [ "$tap" = "theoutdoorprogrammer/local" ] && continue
   brew trust "$tap" >/dev/null 2>&1 || true
 done
 # The bundle's cask downloads once filled mini-1 to 97 percent and stopped the
@@ -64,6 +75,11 @@ else
   brew bundle install --file="$HOME/Brewfile" --no-upgrade ||
     echo "some Brewfile entries did not install; casks with installers and Mac App Store apps need a console session, rerun \`brew bundle\` there"
   brew cleanup -s --prune=all >/dev/null 2>&1
+fi
+
+if [ "$(hostname -s)" != "mini-1" ]; then
+  step "Viking Studio URL handler"
+  bash "$HERE/viking-handler.sh" || exit 1
 fi
 
 step "GitHub CLI"

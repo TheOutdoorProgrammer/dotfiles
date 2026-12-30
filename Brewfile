@@ -75,6 +75,7 @@ brew "languagetool"
 brew "opa"
 brew "opentofu"
 brew "pinentry-mac"
+brew "theoutdoorprogrammer/local/platypus" unless agent_host
 brew "plannotator/tap/plannotator-tui"
 brew "podman" unless agent_host
 brew "protobuf"
